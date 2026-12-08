@@ -1,5 +1,5 @@
 ---
-/** A section's one-sentence claim, in large type; an <em> inside is set in the accent serif italic. */
+/** A section's one-sentence claim, in large type; an <em> inside gets the page's emphasis style (see Em.astro). */
 interface Props {
   class?: string;
 }
@@ -7,7 +7,7 @@ interface Props {
 const { class: className } = Astro.props;
 ---
 
-<p class:list={['statement', className]}><slot /></p>
+<p class:list={['statement em-lead', className]}><slot /></p>
 
 <style>
   .statement {
@@ -17,13 +17,6 @@ const { class: className } = Astro.props;
     font-weight: 400;
     letter-spacing: -0.015em;
     color: #111;
-  }
-  .statement :global(em) {
-    font-family: var(--font-serif);
-    font-style: italic;
-    font-weight: 400;
-    letter-spacing: 0;
-    color: var(--cs-accent);
   }
 
   @media (max-width: 900px) {

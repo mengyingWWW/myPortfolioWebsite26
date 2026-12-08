@@ -1,5 +1,7 @@
 ---
-/** Renders copy where *wrapped words* are set in the italic serif. */
+/** Renders copy where *wrapped words* are emphasised (see Em.astro). */
+import Em from './Em.astro';
+
 interface Props {
   text: string;
 }
@@ -7,4 +9,4 @@ interface Props {
 const parts = Astro.props.text.split(/\*([^*]+)\*/);
 ---
 
-{parts.map((part, i) => (i % 2 ? <em class="font-serif font-normal">{part}</em> : part))}
+{parts.map((part, i) => (i % 2 ? <Em>{part}</Em> : part))}

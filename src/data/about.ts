@@ -1,7 +1,7 @@
 import type { CityKey } from './citySketches';
 
 /**
- * All copy for the About page. Wrap words in *asterisks* to set them in italic serif.
+ * All copy for the About page. Wrap words in *asterisks* to emphasise them (see Em.astro).
  */
 
 export const aboutHero = {

@@ -6,7 +6,6 @@
  */
 @theme {
   --font-sans: "Inter Variable", "Inter", system-ui, sans-serif;
-  --font-serif: "Newsreader Variable", "Newsreader", Georgia, serif;
   --font-mono: "Geist Mono", ui-monospace, monospace;
 
   --color-ink: #0a0a0a;
@@ -102,6 +101,35 @@
       translate: -50% -50%;
     }
   }
+}
+
+/*
+ * Emphasis (<em class="emph">, rendered by Em.astro; MDX *italics* and <em> map to it). Upright, same
+ * typeface and size as its line. Unlayered so it wins over a line's own text-color utility.
+ *   Tone (default, black-and-white pages): ink against the grey around it. In a headline or statement
+ *     line (.em-lead) the rest of the line turns muted grey and the emphasis keeps the line's weight;
+ *     in body text it's ink at weight 500.
+ *   Accent ([data-emphasis="accent"], case studies with an accent): text in the accent, at the line's
+ *     weight. --cs-accent-em is the accent, or its darker text shade if the accent is under 4.5:1 on white.
+ */
+.emph {
+  font-family: inherit;
+  font-size: inherit;
+  font-style: normal;
+  font-weight: 500;
+  letter-spacing: inherit;
+  color: var(--color-ink);
+}
+.em-lead .emph {
+  font-weight: inherit;
+}
+.em-lead:has(.emph):not([data-emphasis='accent'] *) {
+  color: var(--color-muted);
+}
+
+[data-emphasis='accent'] .emph {
+  font-weight: inherit;
+  color: var(--cs-accent-em);
 }
 
 /* Barely-there white halo that lifts text off the hero's leaf shadows. */
