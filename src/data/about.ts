@@ -5,8 +5,8 @@ import type { CityKey } from './citySketches';
  */
 
 export const aboutHero = {
-  /** 2× the 140px circle, made from public/images/about/avatar.png; a gray circle shows until it exists. */
-  portrait: { src: '/images/about/avatar.webp', alt: 'Portrait of Mengying Wang' },
+  /** Transparent cut-out at 2× the 140px circle, made from public/images/about/avatar-portrait.png; the hatching behind it is drawn live. */
+  portrait: { src: '/images/about/avatar-portrait.webp', alt: 'Portrait of Mengying Wang' },
   /** One entry per line. */
   headline: [
     'A UX designer & researcher',

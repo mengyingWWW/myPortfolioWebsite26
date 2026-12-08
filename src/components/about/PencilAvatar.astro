@@ -1,0 +1,228 @@
+---
+/**
+ * Round avatar revealed by a pencil, once, when it's half in view (about 2.3s):
+ *   the pencil slides in from the upper right (0.25s), sweeps diagonal hatching across the circle from
+ *   upper left to lower right while rocking along the stroke (0.85s spread, 0.28s per stroke), lifts away
+ *   to the lower right (0.35s), and the portrait develops from the bottom up (0.9s).
+ * Layers, in one square box that fills its parent: live SVG hatching clipped to the circle ("graphite"
+ * filter), the transparent portrait clipped to the circle, then the pencil. None of them takes pointer input.
+ * With reduced motion the final frame shows at once, without the pencil.
+ */
+interface Props {
+  src: string;
+  alt: string;
+}
+
+const { src, alt } = Astro.props;
+---
+
+<div class="pa" data-pencil-avatar>
+  <svg viewBox="0 0 1000 1000" aria-hidden="true">
+    <defs>
+      <clipPath id="pa-disc"><circle cx="500" cy="500" r="500"></circle></clipPath>
+      <!-- graphite: speckled, slightly rough strokes -->
+      <filter id="pa-graphite" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="3" result="n"></feTurbulence>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="3.5" result="rough"></feDisplacementMap>
+        <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.6 1.55" result="grain"></feColorMatrix>
+        <feComposite in="rough" in2="grain" operator="in"></feComposite>
+      </filter>
+    </defs>
+    <g clip-path="url(#pa-disc)"><g filter="url(#pa-graphite)" data-pa-hatch></g></g>
+  </svg>
+  <div class="pa-portrait">
+    <img src={src} alt={alt} width="280" height="280" decoding="async" data-pa-img />
+  </div>
+  <svg viewBox="0 0 1000 1000" aria-hidden="true">
+    <g opacity="0" data-pa-pencil>
+      <!-- a hand-drawn pencil; its tip sits at (0,0) -->
+      <g transform="rotate(-35)" fill="#FFFFFF" stroke="#2A2A2E" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M0 0 L22 -11 L22 11 Z" fill="#2A2A2E"></path>
+        <path d="M22 -11 L62 -26 L62 26 L22 11 Z"></path>
+        <path d="M62 -26 L300 -27 L300 27 L62 26 Z"></path>
+        <path d="M66 -9 L298 -9 M66 9 L298 9" stroke-width="3.5"></path>
+        <path d="M300 -27 L330 -27 Q342 -27 342 -14 L342 14 Q342 27 330 27 L300 27 Z" fill="#D9D9DC"></path>
+      </g>
+    </g>
+  </svg>
+</div>
+
+<style>
+  .pa {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+  .pa svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .pa-portrait {
+    position: absolute;
+    inset: 0;
+    clip-path: circle(50% at 50% 50%);
+  }
+  .pa-portrait img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    clip-path: inset(100% 0 0 0);
+    opacity: 0;
+    transform: translateY(4%);
+  }
+  .pa-portrait img[data-in] {
+    transition:
+      clip-path 0.9s cubic-bezier(0.3, 0, 0.2, 1),
+      opacity 0.5s ease,
+      transform 0.9s cubic-bezier(0.3, 0, 0.2, 1);
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pa-portrait img,
+    .pa-portrait img[data-in] {
+      clip-path: none;
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const NS = 'http://www.w3.org/2000/svg';
+  const HATCH = '#5F6066';
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const rng = (seed: number) => () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
+  const clamp = (x: number) => Math.max(0, Math.min(1, x));
+  const easeOut = (t: number) => 1 - Math.pow(1 - t, 2);
+
+  type Stroke = { p: SVGPathElement; L: number; start: number; dur: number };
+
+  document.querySelectorAll<HTMLElement>('[data-pencil-avatar]').forEach((root) => {
+    const hatch = root.querySelector<SVGGElement>('[data-pa-hatch]')!;
+    const pencil = root.querySelector<SVGGElement>('[data-pa-pencil]')!;
+    const img = root.querySelector<HTMLImageElement>('[data-pa-img]')!;
+
+    // One stroke per diagonal, only across the disc.
+    const r = rng(11);
+    const gap = 17.6;
+    const strokes: Stroke[] = [];
+    for (let c = -700; c <= 700; c += gap) {
+      // Line x + y = 1000 + c: offset perpendicular to the diagonal through the centre.
+      const u = c / Math.SQRT2;
+      const half = Math.sqrt(Math.max(0, 500 * 500 - u * u)) * 1.04 + 12; // chord half-length plus a small overshoot
+      if (half < 20) continue;
+      const cx = 500 + c / 2;
+      const cy = 500 + c / 2;
+      const dx = Math.SQRT1_2;
+      const dy = -Math.SQRT1_2; // up-right
+      const ang = (r() - 0.5) * 0.05;
+      const ca = Math.cos(ang);
+      const sa = Math.sin(ang);
+      const ddx = dx * ca - dy * sa;
+      const ddy = dx * sa + dy * ca;
+      const s1 = half * (1 - r() * 0.08);
+      const s2 = half * (1 - r() * 0.08);
+      const a = [cx - ddx * s1, cy - ddy * s1];
+      const b = [cx + ddx * s2, cy + ddy * s2];
+      const mid = [(a[0] + b[0]) / 2 + (r() - 0.5) * 5, (a[1] + b[1]) / 2 + (r() - 0.5) * 5];
+      const p = document.createElementNS(NS, 'path');
+      p.setAttribute(
+        'd',
+        `M${a[0].toFixed(1)} ${a[1].toFixed(1)} Q${mid[0].toFixed(1)} ${mid[1].toFixed(1)} ${b[0].toFixed(1)} ${b[1].toFixed(1)}`,
+      );
+      p.setAttribute('fill', 'none');
+      p.setAttribute('stroke', HATCH);
+      p.setAttribute('stroke-linecap', 'round');
+      p.setAttribute('stroke-width', (3.8 + r() * 2.2).toFixed(2));
+      p.setAttribute('opacity', (0.7 + r() * 0.3).toFixed(2));
+      hatch.appendChild(p);
+      strokes.push({ p, L: 0, start: 0, dur: 0 });
+    }
+
+    // Calm sweep: strokes overlap in time, each drawn at an even pace.
+    const SPAN = 0.85;
+    const DUR = 0.28;
+    strokes.forEach((s, k) => {
+      s.L = s.p.getTotalLength();
+      s.start = (k / (strokes.length - 1)) * SPAN;
+      s.dur = DUR * (0.85 + r() * 0.3);
+    });
+    const hatchEnd = SPAN + DUR;
+
+    // The pencil glides along with the hatching front, rocking slowly up and down the stroke.
+    function penAt(t: number) {
+      const f = clamp(t / hatchEnd);
+      const c = -560 + f * 1120;
+      const u = c / Math.SQRT2;
+      const half = Math.sqrt(Math.max(0, 250000 - u * u));
+      const osc = Math.sin(t * Math.PI * 2 * 1.4) * half * 0.4;
+      return [500 + c / 2 + Math.SQRT1_2 * osc, 500 + c / 2 - Math.SQRT1_2 * osc];
+    }
+
+    function setPencil(x: number, y: number, lift: number, op: number) {
+      pencil.setAttribute('transform', `translate(${x.toFixed(1)} ${(y - lift).toFixed(1)})`);
+      pencil.setAttribute('opacity', op.toFixed(2));
+    }
+
+    for (const s of strokes) {
+      s.p.style.strokeDasharray = `${s.L} ${s.L}`;
+      s.p.style.strokeDashoffset = reduce ? '0' : String(s.L);
+      s.p.style.visibility = reduce ? 'visible' : 'hidden';
+    }
+    if (reduce) return;
+
+    function play() {
+      const f0 = penAt(0);
+      const first = { x: f0[0], y: f0[1] };
+      const t0 = performance.now() + 250;
+      setPencil(first.x + 60, first.y - 60, 30, 0);
+      const step = (now: number) => {
+        const tt = (now - t0) / 1000;
+        if (tt < 0) {
+          const k0 = clamp(1 + tt / 0.25);
+          setPencil(first.x + 60 * (1 - k0), first.y - 60 * (1 - k0), 30 * (1 - k0), k0);
+          requestAnimationFrame(step);
+          return;
+        }
+        for (const s of strokes) {
+          const e = clamp((tt - s.start) / s.dur);
+          s.p.style.strokeDashoffset = (s.L * (1 - e)).toFixed(1);
+          s.p.style.visibility = e > 0 ? 'visible' : 'hidden';
+        }
+        const pp = penAt(Math.min(tt, hatchEnd));
+        if (tt < hatchEnd) setPencil(pp[0], pp[1], 0, 1);
+        else {
+          const k = clamp((tt - hatchEnd) / 0.35);
+          setPencil(pp[0] + easeOut(k) * 90, pp[1] + easeOut(k) * 40, easeOut(k) * 40, 1 - k);
+        }
+        if (tt > hatchEnd + 0.05 && !img.hasAttribute('data-in')) img.toggleAttribute('data-in', true);
+        if (tt < hatchEnd + 1.2) requestAnimationFrame(step);
+      };
+      step(performance.now());
+    }
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          io.disconnect();
+          play();
+        }
+      },
+      { threshold: 0.5 },
+    );
+    io.observe(root);
+  });
+</script>

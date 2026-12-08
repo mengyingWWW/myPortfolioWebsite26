@@ -9,15 +9,13 @@
  * The stage is 80px shorter than the viewport, so the next section peeks in once it releases.
  * With reduced motion it's a plain static layout instead.
  */
-import fs from 'node:fs';
-import path from 'node:path';
 import Emphasis from '@/components/ui/Emphasis.astro';
 import ScrollHint from '@/components/home/ScrollHint.astro';
+import PencilAvatar from './PencilAvatar.astro';
 import SketchSundial from './SketchSundial.astro';
 import { aboutHero } from '@/data/about';
 
 const { portrait } = aboutHero;
-const hasPortrait = fs.existsSync(path.join(process.cwd(), 'public', portrait.src));
 ---
 
 <section class="about-seq relative -mt-20" data-seq data-hero>
@@ -27,13 +25,7 @@ const hasPortrait = fs.existsSync(path.join(process.cwd(), 'public', portrait.sr
   <div class="about-stage" data-stage>
     <div class="about-act1">
       <div class="about-portrait" data-portrait>
-        {
-          hasPortrait ? (
-            <img src={portrait.src} alt={portrait.alt} width="140" height="140" class="size-full object-cover object-[50%_40%]" />
-          ) : (
-            <div class="size-full bg-[#eee]" role="img" aria-label={portrait.alt} />
-          )
-        }
+        <PencilAvatar src={portrait.src} alt={portrait.alt} />
         <span class="about-portrait-ink" aria-hidden="true" data-portrait-ink></span>
       </div>
       <h1
@@ -109,20 +101,20 @@ const hasPortrait = fs.existsSync(path.join(process.cwd(), 'public', portrait.sr
     text-align: center;
   }
 
-  /* Above Act 2, so on its way down it passes over the sundial into the sun. */
+  /* Above Act 2, so on its way down it passes over the sundial into the sun.
+     Not clipped: the avatar's layers clip themselves to the circle, and its pencil reaches outside it. */
   .about-portrait {
     position: relative;
     z-index: 2;
     width: 140px;
     height: 140px;
     flex: none;
-    overflow: hidden;
-    border-radius: 9999px;
     will-change: transform;
   }
   .about-portrait-ink {
     position: absolute;
     inset: 0;
+    border-radius: 9999px;
     background: #111;
     opacity: 0;
   }
