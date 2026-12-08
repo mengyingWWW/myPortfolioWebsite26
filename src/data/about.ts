@@ -5,8 +5,8 @@ import type { CityKey } from './citySketches';
  */
 
 export const aboutHero = {
-  /** Put the photo at public/images/avatar.jpg; a gray circle shows until it exists. */
-  portrait: { src: '/images/avatar.jpg', alt: 'Portrait of Mengying' },
+  /** 2× the 140px circle, made from public/images/about/avatar.png; a gray circle shows until it exists. */
+  portrait: { src: '/images/about/avatar.webp', alt: 'Portrait of Mengying Wang' },
   /** One entry per line. */
   headline: [
     'A UX designer & researcher',

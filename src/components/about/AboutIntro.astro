@@ -29,7 +29,7 @@ const hasPortrait = fs.existsSync(path.join(process.cwd(), 'public', portrait.sr
       <div class="about-portrait" data-portrait>
         {
           hasPortrait ? (
-            <img src={portrait.src} alt={portrait.alt} width="140" height="140" class="size-full object-cover" />
+            <img src={portrait.src} alt={portrait.alt} width="140" height="140" class="size-full object-cover object-[50%_40%]" />
           ) : (
             <div class="size-full bg-[#eee]" role="img" aria-label={portrait.alt} />
           )
