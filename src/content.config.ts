@@ -47,9 +47,10 @@ const work = defineCollection({
       /** "multiply" tints a white-background cover with coverBackground (white turns into it). */
       coverBlend: z.literal('multiply').optional(),
       /**
-       * Project page hero only: a looping clip played over part of the cover, e.g. a device screen.
+       * A looping clip played over the cover (card and project hero), e.g. on a device screen.
        * Path under public/, e.g. "/work/my-project/clips/hero.mp4"; a .jpg of the same name is its poster.
-       * coverScreen is that area in % of the cover image (left, top, width, height).
+       * coverScreen is that area in % of the cover image (left, top, width, height); leave it out for a
+       * full-frame clip, which then covers the whole cover (make the cover its first frame).
        */
       coverVideo: z.string().optional(),
       coverScreen: z
@@ -59,7 +60,7 @@ const work = defineCollection({
           w: z.number().min(0).max(100),
           h: z.number().min(0).max(100),
         })
-        .optional(),
+        .default({ x: 0, y: 0, w: 100, h: 100 }),
       role: z.string(),
       skills: z.array(z.string()),
       timeline: z.string(),
