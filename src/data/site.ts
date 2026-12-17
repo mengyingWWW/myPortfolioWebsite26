@@ -2,9 +2,9 @@ export const site = {
   name: 'Mengying',
   /** Used in page titles: "{page title} — Mengying Wang". */
   fullName: 'Mengying Wang',
-  title: 'Mengying Wang — UX/Product Designer & Researcher',
+  title: 'Mengying Wang — Designing what AI can’t generate alone',
   description:
-    'Product designer who uses AI to build what it can’t build alone. 2+ years in AI, B2B and B2C products. M.S. HCDE @ UW · B.Eng Architecture @ Tsinghua.',
+    'Product designer and design engineer. I use AI to shape, uncover, translate and build what it can’t generate alone. M.S. HCDE @ UW · B.Eng Architecture @ Tsinghua.',
   /** Default social share card (Open Graph / Twitter); regenerate with `npm run og`. */
   shareImage: { src: '/og/home.png?v=2026-12-17', width: 1200, height: 627, alt: 'Mengying Wang’s homepage: “Hello, I am Mengying. A product designer who uses AI to shape what it can’t generate alone.” with a pencil loop drawn around “shape”' },
   email: 'mengyingwww712@gmail.com',
