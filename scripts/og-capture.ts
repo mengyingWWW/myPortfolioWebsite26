@@ -86,7 +86,7 @@ async function captureHome() {
   const server = await serve();
   const browser = await chromium.launch();
   try {
-    const page = await browser.newPage({ viewport: { width: WIDTH, height: HEIGHT }, deviceScaleFactor: 1 });
+    const page = await browser.newPage({ viewport: { width: WIDTH, height: HEIGHT }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
     await page.goto(`http://localhost:${PORT}/?hour=13`, { waitUntil: 'networkidle' });
     await page.evaluate(() => document.fonts.ready);
     // Let the hero's entrance and the rotating word's first mark finish.
