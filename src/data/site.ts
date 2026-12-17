@@ -6,7 +6,7 @@ export const site = {
   description:
     'Product designer who uses AI to build what it can’t build alone. 2+ years in AI, B2B and B2C products. M.S. HCDE @ UW · B.Eng Architecture @ Tsinghua.',
   /** Default social share card (Open Graph / Twitter); regenerate with `npm run og`. */
-  shareImage: { src: '/og/home.png', width: 1200, height: 627, alt: 'Mengying Wang’s homepage: “Hello, I am Mengying. A product designer who uses AI to shape what it can’t generate alone.” with a pencil loop drawn around “shape”' },
+  shareImage: { src: '/og/home.png?v=2026-12-17', width: 1200, height: 627, alt: 'Mengying Wang’s homepage: “Hello, I am Mengying. A product designer who uses AI to shape what it can’t generate alone.” with a pencil loop drawn around “shape”' },
   email: 'mengyingwww712@gmail.com',
   /** Put the file at public/resume.pdf. */
   resume: '/resume.pdf',
